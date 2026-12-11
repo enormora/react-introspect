@@ -36,7 +36,7 @@
         "@overkill-dev/test": "0.0.38",
         "@packtory/cli": "0.0.132",
         "@packtory/github-release-gate": "0.0.93",
-        "dependency-cruiser": "18.9.0",
+        "dependency-cruiser": "18.9.1",
         "eslint": "10.15.0",
         "jscpd": "5.4.3",
         "knip": "6.53.0",
