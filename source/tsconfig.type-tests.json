@@ -1,15 +1,12 @@
 {
     "extends": "../tsconfig.base.json",
     "compilerOptions": {
-        "tsBuildInfoFile": "../target/buildcache/type-tests.tsbuildinfo",
+        "composite": false,
+        "noEmit": true,
         "rootDir": ".."
     },
-    "references": [
-        {
-            "path": "./tsconfig.sources.json"
-        }
-    ],
     "include": [
-        "./**/*.type-test.ts"
+        "./**/*.type-test.ts",
+        "../react-reconciler-runtime.d.ts"
     ]
 }

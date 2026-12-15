@@ -1,5 +1,6 @@
+import { suite, test } from '@overkill-dev/test';
+import { types } from '@overkill-dev/type-test';
 import type React from 'react';
-import { expect } from 'tstyche';
 import type {
     IntrospectionList,
     IntrospectionNode,
@@ -20,25 +21,6 @@ declare const MemoPage: React.MemoExoticComponent<typeof Page>;
 declare const view: IntrospectionView<HostSchema>;
 declare const buttonNode: IntrospectionNode<HostSchema['button'], 'button', HostSchema>;
 declare const selector: IntrospectionSelector<HostSchema, HostSchema['button'], 'button'>;
-
-expect(view.find('button')).type.toBe<IntrospectionNode<HostSchema['button'], 'button', HostSchema> | undefined>();
-expect(view.findAll('button')).type.toBeAssignableTo<IntrospectionList<HostSchema['button'], 'button', HostSchema>>();
-expect(buttonNode.props.disabled).type.toBe<boolean>();
-expect(buttonNode.pickProps([ 'title', 'disabled' ])).type.toBe<Pick<HostSchema['button'], 'disabled' | 'title'>>();
-expect(buttonNode.pickProps).type.not.toBeCallableWith([ 'title' ]);
-expect(buttonNode.pickProps).type.not.toBeCallableWith([]);
-expect(selector).type.toBeAssignableTo<IntrospectionSelector<HostSchema, HostSchema['button'], 'button'>>();
-expect({ depth: 'full', strictMode: false } as const).type.toBeAssignableTo<IntrospectionOptions<HostSchema>>();
-expect(view.locate('button').pickProps([ 'title', 'disabled' ])).type.toBe<
-    Pick<HostSchema['button'], 'disabled' | 'title'> | undefined
->();
-expect(view.locate('button').pickProps).type.not.toBeCallableWith([ 'title' ]);
-expect(view.locate('button').props).type.toBe<HostSchema['button'] | undefined>();
-expect(view.locate('button').type).type.toBe<'button' | undefined>();
-expect(view.locate('button').pickProps).type.not.toBeCallableWith([ 'title', 'missing' ]);
-expect({ depthFrom: Page, transparent: [ MemoPage ] }).type.toBeAssignableTo<IntrospectionOptions>();
-expect({ depthFrom: 'main' }).type.not.toBeAssignableTo<IntrospectionOptions>();
-expect({ transparent: [ 'section' ] }).type.not.toBeAssignableTo<IntrospectionOptions>();
 
 type IconProps = { readonly name: string; };
 type TabSettings = {
@@ -62,29 +44,138 @@ declare const Tab: React.FC<TabProps>;
 declare function isIntrospectionNode(value: unknown): value is IntrospectionNode;
 declare const tabView: IntrospectionView;
 
-const tab = tabView.find(Tab);
+export const testNode = suite('public types', [
+    test('types host schema queries', function (scope) {
+        scope.assert(
+            types.of(view.find('button')).equal<
+                IntrospectionNode<HostSchema['button'], 'button', HostSchema> | undefined
+            >()
+        );
+        scope.assert(
+            types.of(view.findAll('button')).assignableTo<
+                IntrospectionList<HostSchema['button'], 'button', HostSchema>
+            >()
+        );
+        scope.assert(types.of(buttonNode.props.disabled).equal<boolean>());
+        scope.assert(
+            types.of(buttonNode.pickProps([ 'title', 'disabled' ])).equal<
+                Pick<HostSchema['button'], 'disabled' | 'title'>
+            >()
+        );
+        scope.assert(
+            types.of(selector).assignableTo<IntrospectionSelector<HostSchema, HostSchema['button'], 'button'>>()
+        );
 
-if (tab !== undefined) {
-    expect(tab.props.icon.props.name).type.toBe<string>();
-    expect(tab.props.config.icon.textContent).type.toBe<string>();
-    expect(tab.props.label).type.toBe<string>();
-    expect(tab.props.onSelect).type.toBe<(id: string) => void>();
-    expect<'Inbox'>().type.toBeAssignableTo<typeof tab.props.badge>();
-    expect<null>().type.toBeAssignableTo<typeof tab.props.badge>();
+        return scope.assert.collect();
+    }),
+    test('requires at least two known keys when picking node props', function (scope) {
+        scope.assert(
+            types
+                .ofCall(function () {
+                    buttonNode.pickProps([ 'title' ]);
+                })
+                .isRejected('argument-type')
+        );
+        scope.assert(
+            types
+                .ofCall(function () {
+                    buttonNode.pickProps([]);
+                })
+                .isRejected('argument-type')
+        );
 
-    const { badge } = tab.props;
+        return scope.assert.collect();
+    }),
+    test('types locator results as optional', function (scope) {
+        const locator = view.locate('button');
 
-    if (isIntrospectionNode(badge)) {
-        expect(badge).type.toBeAssignableTo<typeof tab.props.badge>();
-        expect(badge.textContent).type.toBe<string>();
-    }
+        scope.assert(
+            types.of(locator.pickProps([ 'title', 'disabled' ])).equal<
+                Pick<HostSchema['button'], 'disabled' | 'title'> | undefined
+            >()
+        );
+        scope.assert(types.of(locator.props).equal<HostSchema['button'] | undefined>());
+        scope.assert(types.of(locator.type).equal<'button' | undefined>());
 
-    expect(tab.props.actions).type.toBeAssignableTo<readonly (typeof tab.props.badge)[]>();
-    expect(tab.props.user).type.toBe<TabProps['user']>();
-    expect(tab.props.tags).type.toBe<readonly string[]>();
-    expect(tab.props.lookup).type.toBe<ReadonlyMap<string, number>>();
-    expect(tab.props.settings).type.not.toBe<TabSettings>();
-    expect(tab.props.settings.icon.props.name).type.toBe<string>();
-    expect(tab.props.settings.theme).type.toBe<TabSettings['theme']>();
-    expect(tab.props.config).type.not.toBe<TabProps['config']>();
-}
+        return scope.assert.collect();
+    }),
+    test('requires at least two known keys when picking locator props', function (scope) {
+        const locator = view.locate('button');
+
+        scope.assert(
+            types
+                .ofCall(function () {
+                    locator.pickProps([ 'title' ]);
+                })
+                .isRejected('argument-type')
+        );
+        scope.assert(
+            types
+                .ofCall(function () {
+                    locator.pickProps([ 'title', 'missing' ]);
+                })
+                .isRejected('argument-type')
+        );
+
+        return scope.assert.collect();
+    }),
+    test('accepts components as depth and transparency options', function (scope) {
+        const hostOptions = { depth: 'full', strictMode: false } as const;
+        const componentOptions = { depthFrom: Page, transparent: [ MemoPage ] };
+        const hostDepthFrom = { depthFrom: 'main' };
+        const hostTransparent = { transparent: [ 'section' ] };
+
+        scope.assert(types.of(hostOptions).assignableTo<IntrospectionOptions<HostSchema>>());
+        scope.assert(types.of(componentOptions).assignableTo<IntrospectionOptions>());
+        scope.assert(types.of(hostDepthFrom).notAssignableTo<IntrospectionOptions>());
+        scope.assert(types.of(hostTransparent).notAssignableTo<IntrospectionOptions>());
+
+        return scope.assert.collect();
+    }),
+    test('exposes element props as introspection nodes', function (scope) {
+        const tab = tabView.find(Tab);
+
+        if (tab !== undefined) {
+            scope.assert(types.of(tab.props.icon.props.name).equal<string>());
+            scope.assert(types.of(tab.props.config.icon.textContent).equal<string>());
+            scope.assert(types.of(tab.props.settings.icon.props.name).equal<string>());
+            scope.assert(types.of(tab.props.settings).notEqual<TabSettings>());
+            scope.assert(types.of(tab.props.config).notEqual<TabProps['config']>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('keeps props without elements unchanged', function (scope) {
+        const tab = tabView.find(Tab);
+
+        if (tab !== undefined) {
+            scope.assert(types.of(tab.props.label).equal<string>());
+            scope.assert(types.of(tab.props.onSelect).equal<(id: string) => void>());
+            scope.assert(types.of(tab.props.user).equal<TabProps['user']>());
+            scope.assert(types.of(tab.props.tags).equal<readonly string[]>());
+            scope.assert(types.of(tab.props.lookup).equal<ReadonlyMap<string, number>>());
+            scope.assert(types.of(tab.props.settings.theme).equal<TabSettings['theme']>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('exposes React node props as introspection values', function (scope) {
+        const tab = tabView.find(Tab);
+
+        if (tab !== undefined) {
+            scope.assert(types.of<'Inbox'>().assignableTo<typeof tab.props.badge>());
+            scope.assert(types.of<null>().assignableTo<typeof tab.props.badge>());
+
+            const { badge } = tab.props;
+
+            if (isIntrospectionNode(badge)) {
+                scope.assert(types.of(badge).assignableTo<typeof tab.props.badge>());
+                scope.assert(types.of(badge.textContent).equal<string>());
+            }
+
+            scope.assert(types.of(tab.props.actions).assignableTo<readonly (typeof tab.props.badge)[]>());
+        }
+
+        return scope.assert.collect();
+    })
+]);

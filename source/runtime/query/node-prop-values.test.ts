@@ -2,7 +2,7 @@ import { suite, test } from '@overkill-dev/test';
 import React from 'react';
 import { jsx } from 'react/jsx-runtime';
 import type { IntrospectionView } from '../../public/public-types.ts';
-import { createUnitIntrospectionView } from '../view/unit-view.test.ts';
+import { createUnitIntrospectionView } from '../../test-support/unit-view.ts';
 
 type IconProps = {
     readonly title: string;

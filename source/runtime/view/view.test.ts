@@ -1,7 +1,7 @@
 import { suite, test } from '@overkill-dev/test';
 import React from 'react';
 import type { RuntimeIntrospectionView } from '../types/runtime-types.ts';
-import { createUnitIntrospectionView, createUnitIntrospectionViewModule } from './unit-view.test.ts';
+import { createUnitIntrospectionView, createUnitIntrospectionViewModule } from '../../test-support/unit-view.ts';
 
 type ButtonProps = {
     readonly label: string;

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { baseConfig } from '@enormora/eslint-config-base';
 import { nodeConfig, nodeConfigFileConfig, nodeEntryPointFileConfig } from '@enormora/eslint-config-node';
 import { testSupportConfig } from '@enormora/eslint-config-test-base';
@@ -18,7 +19,17 @@ export default [
     },
     {
         ...testSupportConfig,
-        files: [ '**/*.test.ts' ]
+        files: [ '**/*.test.ts', 'source/test-support/**/*.ts' ]
+    },
+    {
+        files: [ 'source/**/*.type-test.ts' ],
+        languageOptions: {
+            parserOptions: {
+                projectService: false,
+                project: './source/tsconfig.type-tests.json',
+                tsconfigRootDir: path.join(import.meta.dirname, '..')
+            }
+        }
     },
     {
         ...nodeConfigFileConfig,

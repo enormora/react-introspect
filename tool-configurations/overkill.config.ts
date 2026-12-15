@@ -1,4 +1,5 @@
 import { defineConfig } from '@overkill-dev/test/config';
+import { family as typeTestFamily } from '@overkill-dev/type-test';
 
 export const config = defineConfig({
     runtimeStateDir: 'target/.overkill',
@@ -26,7 +27,8 @@ export const config = defineConfig({
                         'source/**/*.entry-point.ts',
                         'source/**/*.test.ts',
                         'source/**/*.type-test.ts',
-                        'source/**/*-types.ts'
+                        'source/**/*-types.ts',
+                        'source/test-support/**'
                     ]
                 },
                 thresholds: {
@@ -34,6 +36,25 @@ export const config = defineConfig({
                     functions: 100,
                     lines: 100
                 }
+            }
+        },
+        types: {
+            testFamily: typeTestFamily,
+            execution: {
+                processModel: 'supervised-process',
+                scheduling: 'concurrent'
+            },
+            files: {
+                include: [ 'source/**/*.type-test.ts' ]
+            },
+            timeouts: {
+                collectionMilliseconds: 30_000,
+                hardMilliseconds: 90_000,
+                softMilliseconds: 60_000
+            },
+            settings: {
+                projectConfigPath: './source/tsconfig.type-tests.json',
+                compiler: { kind: 'package', specifier: 'typescript-beta', version: '7.1.0-beta' }
             }
         },
         integration: {

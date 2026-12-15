@@ -1,7 +1,7 @@
 import { suite, test } from '@overkill-dev/test';
 import React from 'react';
 import type { IntrospectionFakeRefNode } from '../public/public-types.ts';
-import { createUnitIntrospectionView as introspect } from '../runtime/view/unit-view.test.ts';
+import { createUnitIntrospectionView as introspect } from '../test-support/unit-view.ts';
 import { createFakeRefNode, matchRefs } from './ref-matching.ts';
 
 type FocusNode = {

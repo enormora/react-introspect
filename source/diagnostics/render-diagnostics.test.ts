@@ -1,6 +1,6 @@
 import { recordSink, suite, test, transcriptUsage } from '@overkill-dev/test';
 import React from 'react';
-import { createUnitIntrospectionView as introspect } from '../runtime/view/unit-view.test.ts';
+import { createUnitIntrospectionView as introspect } from '../test-support/unit-view.ts';
 import type { IntrospectionError } from '../public/public-types.ts';
 import {
     createIntrospectionDiagnostics,
