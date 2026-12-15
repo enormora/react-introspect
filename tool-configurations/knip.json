@@ -17,7 +17,8 @@
         "tool-configurations/**/*.js",
         "tool-configurations/**/*.ts",
         "!source/**/*.test.ts!",
-        "!source/**/*.type-test.ts!"
+        "!source/**/*.type-test.ts!",
+        "!source/test-support/**!"
     ],
     "ignoreDependencies": [
         "@ls-lint/ls-lint",

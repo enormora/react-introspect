@@ -26,7 +26,8 @@ export const config = defineConfig({
                         'source/**/*.entry-point.ts',
                         'source/**/*.test.ts',
                         'source/**/*.type-test.ts',
-                        'source/**/*-types.ts'
+                        'source/**/*-types.ts',
+                        'source/test-support/**'
                     ]
                 },
                 thresholds: {

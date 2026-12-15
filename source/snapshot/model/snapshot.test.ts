@@ -9,8 +9,8 @@ import { createIntrospectionDiagnostics } from '../../diagnostics/render-diagnos
 import { createIntrospectionReconcilerModule } from '../../reconciler/root/root-lifecycle.ts';
 import { createIntrospectionRenderElement } from '../../render/frame/element-frames.ts';
 import { createFrameDepth } from '../../render/frame/frame-depth.ts';
-import { createUnitRuntimeDependencies } from '../../reconciler/scheduling/runtime-dependencies.test.ts';
-import { createUnitIntrospectionView } from '../../runtime/view/unit-view.test.ts';
+import { createUnitRuntimeDependencies } from '../../test-support/unit-runtime-dependencies.ts';
+import { createUnitIntrospectionView } from '../../test-support/unit-view.ts';
 import {
     createEmptyIntrospectionSnapshot,
     type IntrospectionSnapshot,

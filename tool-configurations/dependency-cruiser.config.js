@@ -7,6 +7,7 @@ const configFiles = [
 
 const entryPointFiles = [ String.raw`^source/.+\.entry-point\.ts$` ];
 const testFiles = [ String.raw`\.(test|type-test)\.ts$` ];
+const testSupportFiles = [ '^source/test-support/' ];
 const excludedFiles = [ String.raw`^(\./)?target/` ];
 const ignoreFromOrphans = [ ...configFiles, ...entryPointFiles, ...testFiles ];
 
@@ -15,6 +16,17 @@ const ignoreFromOrphans = [ ...configFiles, ...entryPointFiles, ...testFiles ];
  */
 export default {
     forbidden: [
+        {
+            name: 'production-does-not-import-test-support',
+            severity: 'error',
+            from: {
+                path: '^source/',
+                pathNot: [ ...testFiles, ...testSupportFiles ]
+            },
+            to: {
+                path: testSupportFiles
+            }
+        },
         {
             name: 'no-circular',
             severity: 'error',
@@ -127,12 +139,13 @@ export default {
             name: 'no-internal-but-tested-orphans',
             severity: 'error',
             from: {
-                pathNot: testFiles
+                pathNot: [ ...testFiles, ...testSupportFiles ]
             },
             module: {
                 numberOfDependentsLessThan: 1,
                 pathNot: [
                     ...ignoreFromOrphans,
+                    ...testSupportFiles,
                     String.raw`.*(?<!\.(ts|js))$`,
                     '^node_modules/',
                     ...excludedFiles

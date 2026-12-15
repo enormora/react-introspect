@@ -1,33 +1,6 @@
 import timers from 'node:timers';
-import timersPromises from 'node:timers/promises';
-import { createDeterministicClock } from '@enormora/clock/deterministic-clock';
 import { suite, test } from '@overkill-dev/test';
-import type { Clock } from '@enormora/clock';
-import type {
-    IntrospectionMacrotasks,
-    IntrospectionRuntimeDependencies
-} from './runtime-dependencies-types.ts';
-
-const unitClockStart = 0n;
-
-const schedulerMacrotasks: IntrospectionMacrotasks = {
-    async waitForNext() {
-        await timersPromises.setImmediate();
-    }
-};
-
-function createUnitClock(): Clock {
-    return createDeterministicClock({
-        initialUnixEpochMicroseconds: unitClockStart
-    });
-}
-
-export function createUnitRuntimeDependencies(): IntrospectionRuntimeDependencies {
-    return {
-        clock: createUnitClock(),
-        macrotasks: schedulerMacrotasks
-    };
-}
+import { createUnitRuntimeDependencies } from '../../test-support/unit-runtime-dependencies.ts';
 
 export const testNode = suite('introspection runtime dependencies', [
     test('creates deterministic unit runtime dependencies', async function (scope) {

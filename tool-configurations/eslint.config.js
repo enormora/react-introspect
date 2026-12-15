@@ -18,7 +18,7 @@ export default [
     },
     {
         ...testSupportConfig,
-        files: [ '**/*.test.ts' ]
+        files: [ '**/*.test.ts', 'source/test-support/**/*.ts' ]
     },
     {
         ...nodeConfigFileConfig,
@@ -55,7 +55,7 @@ export default [
         }
     },
     {
-        files: [ '**/*.test.ts' ],
+        files: [ '**/*.test.ts', 'source/test-support/**/*.ts' ],
         rules: {
             'max-lines': 'off'
         }

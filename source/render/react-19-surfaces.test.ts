@@ -6,7 +6,7 @@ import type {
     IntrospectionOptions,
     IntrospectionView
 } from '../public/public-types.ts';
-import { createUnitIntrospectionView } from '../runtime/view/unit-view.test.ts';
+import { createUnitIntrospectionView } from '../test-support/unit-view.ts';
 import {
     createIdNormalizer,
     normalizeSnapshotValue

@@ -10,8 +10,8 @@ import type {
     IntrospectionView
 } from '../../public/public-types.ts';
 import type { IntrospectionRuntimeDependencies } from '../scheduling/runtime-dependencies-types.ts';
-import { createUnitRuntimeDependencies } from '../scheduling/runtime-dependencies.test.ts';
-import { createUnitIntrospectionView } from '../../runtime/view/unit-view.test.ts';
+import { createUnitRuntimeDependencies } from '../../test-support/unit-runtime-dependencies.ts';
+import { createUnitIntrospectionView } from '../../test-support/unit-view.ts';
 import {
     createIntrospectionReconcilerRuntime
 } from '../scheduling/runtime-scoped-scheduling.ts';

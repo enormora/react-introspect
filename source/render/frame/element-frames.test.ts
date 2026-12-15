@@ -2,7 +2,7 @@ import { suite, test } from '@overkill-dev/test';
 import { defineCompositeAssertion } from '@overkill-dev/test/assert';
 import React from 'react';
 import type { IntrospectionNode } from '../../public/public-types.ts';
-import { createUnitIntrospectionView as introspect } from '../../runtime/view/unit-view.test.ts';
+import { createUnitIntrospectionView as introspect } from '../../test-support/unit-view.ts';
 import { createFrameDepth } from './frame-depth.ts';
 import { createIntrospectionRenderElement } from './element-frames.ts';
 

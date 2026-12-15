@@ -2,7 +2,7 @@ import { suite, test } from '@overkill-dev/test';
 import React from 'react';
 import type { IntrospectionError, IntrospectionNode } from '../public/public-types.ts';
 import type { IntrospectionConsoleDiagnostics } from '../diagnostics/render-diagnostics.ts';
-import { createUnitIntrospectionView as introspect } from '../runtime/view/unit-view.test.ts';
+import { createUnitIntrospectionView as introspect } from '../test-support/unit-view.ts';
 import { createFakeRefNode, matchRefs } from '../refs/ref-matching.ts';
 import { normalizeSnapshotValue } from '../snapshot/normalization/id-normalization.ts';
 
