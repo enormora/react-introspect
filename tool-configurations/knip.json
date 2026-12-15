@@ -7,8 +7,7 @@
         "tool-configurations/dependency-cruiser.config.js",
         "tool-configurations/eslint.config.js",
         "tool-configurations/overkill.config.ts",
-        "packtory.config.js",
-        "tool-configurations/tstyche.json"
+        "packtory.config.js"
     ],
     "project": [
         "source/**/*.ts!",
@@ -22,6 +21,7 @@
     ],
     "ignoreDependencies": [
         "@ls-lint/ls-lint",
-        "jscpd"
+        "jscpd",
+        "typescript-beta"
     ]
 }

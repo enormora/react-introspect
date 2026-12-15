@@ -1,5 +1,6 @@
+import { suite, test } from '@overkill-dev/test';
+import { types } from '@overkill-dev/type-test';
 import React from 'react';
-import { expect } from 'tstyche';
 import type {
     GivenChildren,
     IntrospectionError,
@@ -38,6 +39,10 @@ type ButtonPublicProps = {
     readonly onSave: () => number;
 };
 
+type IntrinsicButtonType = 'button' | 'reset' | 'submit' | undefined;
+
+type ButtonNode = IntrospectionNode<ButtonPublicProps, typeof Button>;
+
 type HostSchema = {
     readonly button: {
         readonly disabled: boolean;
@@ -50,174 +55,291 @@ function Button(props: React.PropsWithChildren<ButtonProps>): React.ReactNode {
 
     return null;
 }
-const view = introspect(React.createElement(Button, {
-    disabled: true,
-    label: 'Save',
-    onSave() {
-        return 1;
-    }
-}));
-const button = view.find(Button);
 
-expect(view).type.toBeAssignableTo<IntrospectionView>();
-expect(view).type.toBeAssignableTo<Disposable>();
-expect({ depth: 1, warningMode: 'throw' } as const).type.toBeAssignableTo<IntrospectionOptions>();
-expect({
-    refs: {
-        input: createFakeRefNode({
-            focus() {
-                return undefined;
+function introspectButton(): IntrospectionView {
+    return introspect(React.createElement(Button, {
+        disabled: true,
+        label: 'Save',
+        onSave() {
+            return 1;
+        }
+    }));
+}
+
+export const testNode = suite('react-introspect entry point', [
+    test('returns disposable views', function (scope) {
+        const view = introspectButton();
+
+        scope.assert(types.of(view).assignableTo<IntrospectionView>());
+        scope.assert(types.of(view).assignableTo<Disposable>());
+
+        return scope.assert.collect();
+    }),
+    test('accepts public option shapes', function (scope) {
+        const options = { depth: 1, warningMode: 'throw' } as const;
+        const refOptions = {
+            refs: {
+                input: createFakeRefNode({
+                    focus() {
+                        return undefined;
+                    }
+                })
             }
-        })
-    }
-})
-    .type
-    .toBeAssignableTo<IntrospectionOptions>();
-expect({ message: 'warning', cause: undefined }).type.toBeAssignableTo<IntrospectionWarning>();
-expect({ cause: undefined, message: 'error' }).type.toBeAssignableTo<IntrospectionError>();
-expect({ activityMode: undefined, reason: undefined, rendered: true, visible: true })
-    .type
-    .toBeAssignableTo<IntrospectionNodeState>();
-expect<IntrospectionNodeState['reason']>().type.toBe<'activity' | 'depth' | 'suspended' | 'unsupported' | undefined>();
-expect<Extract<RenderedChildren, { readonly status: 'notRendered'; }>['reason']>().type.toBe<'unsupported'>();
+        };
 
-if (button !== undefined) {
-    expect(button).type.toBeAssignableTo<IntrospectionNode<ButtonPublicProps, typeof Button>>();
-    expect(button.props.label).type.toBe<string>();
-    expect(button.props.disabled).type.toBe<boolean>();
-    expect(button.props.onSave()).type.toBe<number>();
-    expect(button.givenChildren).type.toBeAssignableTo<GivenChildren>();
-    expect(button.renderedChildren).type.toBeAssignableTo<RenderedChildren>();
-    expect(button.pickProps([ 'label', 'disabled' ])).type.toBe<Pick<ButtonProps, 'disabled' | 'label'>>();
-    expect(button.omitProps([ 'onSave' ])).type.toBe<{
-        readonly disabled: boolean;
-        readonly label: string;
-    }>();
-    expect(button.find(Button)).type.toBe<IntrospectionNode<ButtonPublicProps, typeof Button> | undefined>();
-    expect(button.findAll(Button)).type.toBeAssignableTo<IntrospectionList<ButtonPublicProps, typeof Button>>();
-    expect(button.findClosest(Button)).type.toBe<
-        IntrospectionNode<ButtonPublicProps, typeof Button> | undefined
-    >();
+        scope.assert(types.of(options).assignableTo<IntrospectionOptions>());
+        scope.assert(types.of(refOptions).assignableTo<IntrospectionOptions>());
 
-    button.pickProps([ 'label', 'disabled' ]);
-    button.omitProps([ 'onSave' ]);
+        return scope.assert.collect();
+    }),
+    test('exposes diagnostic and node state shapes', function (scope) {
+        const warning = { message: 'warning', cause: undefined };
+        const error = { cause: undefined, message: 'error' };
+        const nodeState = { activityMode: undefined, reason: undefined, rendered: true, visible: true };
 
-    // @ts-expect-error: Type '"missing"' is not assignable to type '"label" | "disabled" | "onSave"'.
-    button.pickProps([ 'label', 'missing' ]);
-    // @ts-expect-error: Property 'children' does not exist on type 'IntrospectionPropValues<IntrospectionWithoutKeys<ButtonProps & { children?: ReactNode; }, ReactReservedPropKey>, Readonly<Record<...>>>'.
-    String(button.props.children);
-}
+        scope.assert(types.of(warning).assignableTo<IntrospectionWarning>());
+        scope.assert(types.of(error).assignableTo<IntrospectionError>());
+        scope.assert(types.of(nodeState).assignableTo<IntrospectionNodeState>());
+        scope.assert(
+            types.of<IntrospectionNodeState['reason']>().equal<
+                'activity' | 'depth' | 'suspended' | 'unsupported' | undefined
+            >()
+        );
+        scope.assert(
+            types.of<Extract<RenderedChildren, { readonly status: 'notRendered'; }>['reason']>().equal<'unsupported'>()
+        );
 
-expect(view.find({
-    props: {
-        label: 'Save'
-    },
-    type: Button
-}))
-    .type
-    .toBe<IntrospectionNode<ButtonPublicProps, typeof Button> | undefined>();
+        return scope.assert.collect();
+    }),
+    test('types component nodes from component props', function (scope) {
+        const button = introspectButton().find(Button);
 
-const buttonLocator = view.locate(Button);
-const buttonListLocator = view.locateAll(Button);
+        if (button !== undefined) {
+            scope.assert(types.of(button).assignableTo<ButtonNode>());
+            scope.assert(types.of(button.props.label).equal<string>());
+            scope.assert(types.of(button.props.disabled).equal<boolean>());
+            scope.assert(types.of(button.props.onSave()).equal<number>());
+            scope.assert(types.of(button.givenChildren).assignableTo<GivenChildren>());
+            scope.assert(types.of(button.renderedChildren).assignableTo<RenderedChildren>());
+        }
 
-expect(buttonLocator).type.toBeAssignableTo<IntrospectionLocator<ButtonPublicProps, typeof Button>>();
-expect(buttonLocator.callProp('onSave')).type.toBe<number>();
-expect(buttonListLocator).type.toBeAssignableTo<
-    IntrospectionListLocator<ButtonPublicProps, typeof Button>
->();
+        return scope.assert.collect();
+    }),
+    test('picks and omits component props', function (scope) {
+        const button = introspectButton().find(Button);
 
-if (buttonLocator.node !== undefined) {
-    expect(buttonLocator.node.props.label).type.toBe<string>();
-}
+        if (button !== undefined) {
+            scope.assert(
+                types.of(button.pickProps([ 'label', 'disabled' ])).equal<Pick<ButtonProps, 'disabled' | 'label'>>()
+            );
+            scope.assert(
+                types.of(button.omitProps([ 'onSave' ])).equal<
+                    { readonly disabled: boolean; readonly label: string; }
+                >()
+            );
+        }
 
-if (buttonListLocator.first !== undefined) {
-    expect(buttonListLocator.first.props.onSave()).type.toBe<number>();
-}
+        return scope.assert.collect();
+    }),
+    test('types nested component queries', function (scope) {
+        const button = introspectButton().find(Button);
 
-const hostView = introspect<HostSchema>(React.createElement('button'), {});
-const hostButton = hostView.find('button');
+        if (button !== undefined) {
+            scope.assert(
+                types.of(button.find(Button)).equal<ButtonNode | undefined>()
+            );
+            scope.assert(
+                types.of(button.findAll(Button)).assignableTo<IntrospectionList<ButtonPublicProps, typeof Button>>()
+            );
+            scope.assert(
+                types.of(button.findClosest(Button)).equal<
+                    ButtonNode | undefined
+                >()
+            );
+        }
 
-if (hostButton !== undefined) {
-    expect(hostButton.props.disabled).type.toBe<boolean>();
-    expect(hostButton.props.type).type.toBe<'button' | 'submit'>();
-    expect(hostButton.pickProps([ 'disabled', 'type' ])).type.toBe<Pick<HostSchema['button'], 'disabled' | 'type'>>();
-}
+        return scope.assert.collect();
+    }),
+    test('rejects unknown and reserved component props', function (scope) {
+        const button = introspectButton().find(Button);
 
-const hostLocator = hostView.locate('button');
+        if (button !== undefined) {
+            scope.assert(
+                types
+                    .ofCall(function () {
+                        button.pickProps([ 'label', 'missing' ]);
+                    })
+                    .isRejected('argument-type')
+            );
+            scope.assert(types.of(button.props).lacksKey<'children'>());
+        }
 
-if (hostLocator.node !== undefined) {
-    expect(hostLocator.node.props.type).type.toBe<'button' | 'submit'>();
-}
+        return scope.assert.collect();
+    }),
+    test('types selector queries by component', function (scope) {
+        const found = introspectButton().find({
+            props: {
+                label: 'Save'
+            },
+            type: Button
+        });
 
-const unknownHost = view.find('button');
+        scope.assert(types.of(found).equal<ButtonNode | undefined>());
 
-if (unknownHost !== undefined) {
-    expect(unknownHost.props).type.toBe<unknown>();
+        return scope.assert.collect();
+    }),
+    test('types component locators', function (scope) {
+        const view = introspectButton();
+        const buttonLocator = view.locate(Button);
 
-    // @ts-expect-error: 'unknownHost.props' is of type 'unknown'.
-    String(unknownHost.props.disabled);
-}
+        scope.assert(
+            types.of(buttonLocator).assignableTo<IntrospectionLocator<ButtonPublicProps, typeof Button>>()
+        );
+        scope.assert(types.of(buttonLocator.callProp('onSave')).equal<number>());
+        scope.assert(
+            types.of(view.locateAll(Button)).assignableTo<IntrospectionListLocator<ButtonPublicProps, typeof Button>>()
+        );
 
-expect({
-    has: { type: 'strong' as const },
-    props: { disabled: true },
-    textContent: /save/iu,
-    type: 'button' as const,
-    where(node: IntrospectionNode<HostSchema['button'], 'button', HostSchema>) {
-        return node.name === 'button';
-    }
-})
-    .type
-    .toBeAssignableTo<IntrospectionSelector<HostSchema, HostSchema['button'], 'button'>>();
+        return scope.assert.collect();
+    }),
+    test('types located component nodes', function (scope) {
+        const view = introspectButton();
+        const buttonLocator = view.locate(Button);
+        const buttonListLocator = view.locateAll(Button);
 
-const fakeInput = createFakeRefNode({
-    focus() {
-        return 1;
-    }
-});
-const buttonRefRule: IntrospectionRefRule<HostSchema, 'button'> = {
-    node: fakeInput,
-    props: { type: 'submit' },
-    type: 'button',
-    where(target) {
-        expect(target).type.toBeAssignableTo<IntrospectionRefTarget<HostSchema['button'], 'button'>>();
+        if (buttonLocator.node !== undefined) {
+            scope.assert(types.of(buttonLocator.node.props.label).equal<string>());
+        }
 
-        return target.props.disabled;
-    }
-};
-const refMatcher = matchRefs<HostSchema>([
-    {
-        node: fakeInput,
-        props: { type: 'submit' },
-        type: 'button'
-    }
+        if (buttonListLocator.first !== undefined) {
+            scope.assert(types.of(buttonListLocator.first.props.onSave()).equal<number>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('types host nodes from a host schema', function (scope) {
+        const hostButton = introspect<HostSchema>(React.createElement('button'), {}).find('button');
+
+        if (hostButton !== undefined) {
+            scope.assert(types.of(hostButton.props.disabled).equal<boolean>());
+            scope.assert(types.of(hostButton.props.type).equal<'button' | 'submit'>());
+            scope.assert(
+                types.of(hostButton.pickProps([ 'disabled', 'type' ])).equal<
+                    Pick<HostSchema['button'], 'disabled' | 'type'>
+                >()
+            );
+        }
+
+        return scope.assert.collect();
+    }),
+    test('types host locators from a host schema', function (scope) {
+        const hostLocator = introspect<HostSchema>(React.createElement('button'), {}).locate('button');
+
+        if (hostLocator.node !== undefined) {
+            scope.assert(types.of(hostLocator.node.props.type).equal<'button' | 'submit'>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('keeps host props unknown without a host schema', function (scope) {
+        const unknownHost = introspectButton().find('button');
+
+        if (unknownHost !== undefined) {
+            scope.assert(types.of(unknownHost.props).equal<unknown>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('accepts host selectors', function (scope) {
+        const selector = {
+            has: { type: 'strong' as const },
+            props: { disabled: true },
+            textContent: /save/iu,
+            type: 'button' as const,
+            where(node: IntrospectionNode<HostSchema['button'], 'button', HostSchema>) {
+                return node.name === 'button';
+            }
+        };
+
+        scope.assert(
+            types.of(selector).assignableTo<IntrospectionSelector<HostSchema, HostSchema['button'], 'button'>>()
+        );
+
+        return scope.assert.collect();
+    }),
+    test('types fake ref nodes and ref rules', function (scope) {
+        const fakeInput = createFakeRefNode({
+            focus() {
+                return 1;
+            }
+        });
+        const buttonRefRule: IntrospectionRefRule<HostSchema, 'button'> = {
+            node: fakeInput,
+            props: { type: 'submit' },
+            type: 'button',
+            where(target) {
+                scope.assert(types.of(target).assignableTo<IntrospectionRefTarget<HostSchema['button'], 'button'>>());
+
+                return target.props.disabled;
+            }
+        };
+
+        scope.assert(types.of(fakeInput.focus()).equal<1>());
+        scope.assert(types.of(buttonRefRule).assignableTo<IntrospectionRefRule<HostSchema, 'button'>>());
+
+        return scope.assert.collect();
+    }),
+    test('types ref matchers', function (scope) {
+        const refMatcher = matchRefs<HostSchema>([
+            {
+                node: createFakeRefNode({
+                    focus() {
+                        return 1;
+                    }
+                }),
+                props: { type: 'submit' },
+                type: 'button'
+            }
+        ]);
+        const [ firstRule ] = refMatcher.rules;
+
+        scope.assert(types.of(refMatcher).assignableTo<IntrospectionRefMatcher<HostSchema>>());
+        scope.assert(types.of({ refs: refMatcher }).assignableTo<IntrospectionOptions<HostSchema>>());
+
+        if (firstRule !== undefined) {
+            scope.assert(types.of(firstRule).assignableTo<IntrospectionRefRule<HostSchema>>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('types intrinsic elements without reserved props', function (scope) {
+        const intrinsicButton = introspect<React.JSX.IntrinsicElements>(React.createElement('form')).find('button');
+
+        if (intrinsicButton !== undefined) {
+            scope.assert(types.of(intrinsicButton.props.type).equal<IntrinsicButtonType>());
+            scope.assert(types.of(intrinsicButton.props).lacksKey<'children'>());
+            scope.assert(types.of(intrinsicButton.props).lacksKey<'key'>());
+            scope.assert(types.of(intrinsicButton.props).lacksKey<'ref'>());
+        }
+
+        return scope.assert.collect();
+    }),
+    test('binds the host schema and defaults with createIntrospect', function (scope) {
+        const introspectForm = createIntrospect<React.JSX.IntrinsicElements>({ depth: 2, transparent: [ Button ] });
+
+        const defaultView = introspectForm(React.createElement('form'));
+        const fullView = introspectForm(React.createElement('form'), { depth: 'full' });
+
+        scope.assert(types.of(defaultView.find('button')?.props.type).equal<IntrinsicButtonType>());
+        scope.assert(types.of(fullView).equal<IntrospectionView<React.JSX.IntrinsicElements>>());
+        scope.assert(
+            types
+                .ofCall(function () {
+                    introspectForm(React.createElement('form'), { depth: 'deep' });
+                })
+                .isRejected('argument-type')
+        );
+
+        return scope.assert.collect();
+    })
 ]);
-
-expect(fakeInput.focus()).type.toBe<1>();
-expect(buttonRefRule).type.toBeAssignableTo<IntrospectionRefRule<HostSchema, 'button'>>();
-expect(refMatcher).type.toBeAssignableTo<IntrospectionRefMatcher<HostSchema>>();
-expect({ refs: refMatcher }).type.toBeAssignableTo<IntrospectionOptions<HostSchema>>();
-
-if (refMatcher.rules[0] !== undefined) {
-    expect(refMatcher.rules[0]).type.toBeAssignableTo<IntrospectionRefRule<HostSchema>>();
-}
-
-const intrinsicView = introspect<React.JSX.IntrinsicElements>(React.createElement('form'));
-const intrinsicButton = intrinsicView.find('button');
-
-if (intrinsicButton !== undefined) {
-    expect(intrinsicButton.props.type).type.toBe<'button' | 'reset' | 'submit' | undefined>();
-    expect(intrinsicButton.props).type.not.toHaveProperty('children');
-    expect(intrinsicButton.props).type.not.toHaveProperty('key');
-    expect(intrinsicButton.props).type.not.toHaveProperty('ref');
-}
-
-const introspectForm = createIntrospect<React.JSX.IntrinsicElements>({ depth: 2, transparent: [ Button ] });
-
-expect(introspectForm(React.createElement('form')).find('button')?.props.type)
-    .type
-    .toBe<'button' | 'reset' | 'submit' | undefined>();
-expect(introspectForm(React.createElement('form'), { depth: 'full' })).type.toBe<
-    IntrospectionView<React.JSX.IntrinsicElements>
->();
-expect(introspectForm).type.not.toBeCallableWith(React.createElement('form'), { depth: 'deep' });

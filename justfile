@@ -35,7 +35,7 @@ test-unit-with-coverage:
     overkill run --config tool-configurations/overkill.config.ts --profile microtest --coverage
 
 test-types:
-    ./node_modules/.bin/tstyche --config tool-configurations/tstyche.json
+    overkill run --config tool-configurations/overkill.config.ts --profile types
 
 test-runtime-integration:
     overkill run --config tool-configurations/overkill.config.ts --profile runtime-integration
