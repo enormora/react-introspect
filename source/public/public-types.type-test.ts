@@ -68,24 +68,6 @@ export const testNode = suite('public types', [
 
         return scope.assert.collect();
     }),
-    test('requires at least two known keys when picking node props', function (scope) {
-        scope.assert(
-            types
-                .ofCall(function () {
-                    buttonNode.pickProps([ 'title' ]);
-                })
-                .isRejected('argument-type')
-        );
-        scope.assert(
-            types
-                .ofCall(function () {
-                    buttonNode.pickProps([]);
-                })
-                .isRejected('argument-type')
-        );
-
-        return scope.assert.collect();
-    }),
     test('types locator results as optional', function (scope) {
         const locator = view.locate('button');
 
@@ -99,38 +81,93 @@ export const testNode = suite('public types', [
 
         return scope.assert.collect();
     }),
-    test('requires at least two known keys when picking locator props', function (scope) {
-        const locator = view.locate('button');
-
-        scope.assert(
-            types
-                .ofCall(function () {
-                    locator.pickProps([ 'title' ]);
-                })
-                .isRejected('argument-type')
-        );
-        scope.assert(
-            types
-                .ofCall(function () {
-                    locator.pickProps([ 'title', 'missing' ]);
-                })
-                .isRejected('argument-type')
-        );
-
-        return scope.assert.collect();
+    types.table({
+        title: 'rejects picking fewer than two known props',
+        cases: [
+            {
+                title: 'node with one key',
+                assertions() {
+                    return [
+                        types
+                            .ofCall(function () {
+                                buttonNode.pickProps([ 'title' ]);
+                            })
+                            .isRejected('argument-type')
+                    ];
+                }
+            },
+            {
+                title: 'node without keys',
+                assertions() {
+                    return [
+                        types
+                            .ofCall(function () {
+                                buttonNode.pickProps([]);
+                            })
+                            .isRejected('argument-type')
+                    ];
+                }
+            },
+            {
+                title: 'locator with one key',
+                assertions() {
+                    return [
+                        types
+                            .ofCall(function () {
+                                view.locate('button').pickProps([ 'title' ]);
+                            })
+                            .isRejected('argument-type')
+                    ];
+                }
+            },
+            {
+                title: 'locator with an unknown key',
+                assertions() {
+                    return [
+                        types
+                            .ofCall(function () {
+                                view.locate('button').pickProps([ 'title', 'missing' ]);
+                            })
+                            .isRejected('argument-type')
+                    ];
+                }
+            }
+        ]
     }),
-    test('accepts components as depth and transparency options', function (scope) {
-        const hostOptions = { depth: 'full', strictMode: false } as const;
-        const componentOptions = { depthFrom: Page, transparent: [ MemoPage ] };
-        const hostDepthFrom = { depthFrom: 'main' };
-        const hostTransparent = { transparent: [ 'section' ] };
-
-        scope.assert(types.of(hostOptions).assignableTo<IntrospectionOptions<HostSchema>>());
-        scope.assert(types.of(componentOptions).assignableTo<IntrospectionOptions>());
-        scope.assert(types.of(hostDepthFrom).notAssignableTo<IntrospectionOptions>());
-        scope.assert(types.of(hostTransparent).notAssignableTo<IntrospectionOptions>());
-
-        return scope.assert.collect();
+    types.table({
+        title: 'depth and transparency options',
+        cases: [
+            {
+                title: 'accepts host schema options',
+                assertions() {
+                    return [
+                        types.of({ depth: 'full', strictMode: false } as const).assignableTo<
+                            IntrospectionOptions<HostSchema>
+                        >()
+                    ];
+                }
+            },
+            {
+                title: 'accepts components',
+                assertions() {
+                    return [
+                        types.of({ depthFrom: Page, transparent: [ MemoPage ] }).assignableTo<IntrospectionOptions>()
+                    ];
+                }
+            },
+            {
+                title: 'rejects a host depthFrom without a host schema',
+                assertions() {
+                    return [ types.of({ depthFrom: 'main' }).notAssignableTo<IntrospectionOptions>() ];
+                }
+            },
+            {
+                title: 'rejects host transparency without a host schema',
+                assertions() {
+                    return [ types.of({ transparent: [ 'section' ] }).notAssignableTo<IntrospectionOptions>() ];
+                }
+            }
+        ]
     }),
     test('exposes element props as introspection nodes', function (scope) {
         const tab = tabView.find(Tab);

@@ -92,24 +92,45 @@ export const testNode = suite('react-introspect entry point', [
 
         return scope.assert.collect();
     }),
-    test('exposes diagnostic and node state shapes', function (scope) {
-        const warning = { message: 'warning', cause: undefined };
-        const error = { cause: undefined, message: 'error' };
-        const nodeState = { activityMode: undefined, reason: undefined, rendered: true, visible: true };
-
-        scope.assert(types.of(warning).assignableTo<IntrospectionWarning>());
-        scope.assert(types.of(error).assignableTo<IntrospectionError>());
-        scope.assert(types.of(nodeState).assignableTo<IntrospectionNodeState>());
-        scope.assert(
-            types.of<IntrospectionNodeState['reason']>().equal<
-                'activity' | 'depth' | 'suspended' | 'unsupported' | undefined
-            >()
-        );
-        scope.assert(
-            types.of<Extract<RenderedChildren, { readonly status: 'notRendered'; }>['reason']>().equal<'unsupported'>()
-        );
-
-        return scope.assert.collect();
+    types.table({
+        title: 'diagnostic and node state shapes',
+        cases: [
+            {
+                title: 'warning',
+                assertions() {
+                    return [ types.of({ message: 'warning', cause: undefined }).assignableTo<IntrospectionWarning>() ];
+                }
+            },
+            {
+                title: 'error',
+                assertions() {
+                    return [ types.of({ cause: undefined, message: 'error' }).assignableTo<IntrospectionError>() ];
+                }
+            },
+            {
+                title: 'node state',
+                assertions() {
+                    return [
+                        types
+                            .of({ activityMode: undefined, reason: undefined, rendered: true, visible: true })
+                            .assignableTo<IntrospectionNodeState>(),
+                        types.of<IntrospectionNodeState['reason']>().equal<
+                            'activity' | 'depth' | 'suspended' | 'unsupported' | undefined
+                        >()
+                    ];
+                }
+            },
+            {
+                title: 'not rendered children',
+                assertions() {
+                    return [
+                        types.of<Extract<RenderedChildren, { readonly status: 'notRendered'; }>['reason']>().equal<
+                            'unsupported'
+                        >()
+                    ];
+                }
+            }
+        ]
     }),
     test('types component nodes from component props', function (scope) {
         const button = introspectButton().find(Button);
