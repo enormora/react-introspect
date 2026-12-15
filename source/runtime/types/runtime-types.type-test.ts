@@ -28,27 +28,57 @@ export const testNode = suite('runtime types', [
 
         return scope.assert.collect();
     }),
-    test('satisfy the public contracts', function (scope) {
-        scope.assert(types.of<RuntimeIntrospectionView>().assignableTo<IntrospectionView>());
-        scope.assert(types.of<RuntimeIntrospectionNode>().assignableTo<IntrospectionNode>());
-        scope.assert(
-            types.of<RuntimeIntrospectionNode>().assignableTo<
-                Pick<IntrospectionNode<Readonly<Record<PropertyKey, unknown>>>, 'props'>
-            >()
-        );
-        scope.assert(types.of<RuntimeIntrospectionList>().assignableTo<IntrospectionList>());
-        scope.assert(types.of<RuntimeIntrospectionLocator>().assignableTo<IntrospectionLocator>());
-        scope.assert(types.of<RuntimeNodeSequence>().assignableTo<IntrospectionListLocator>());
-
-        return scope.assert.collect();
-    }),
-    test('expose exactly the public members', function (scope) {
-        scope.assert(types.of<keyof RuntimeIntrospectionView>().equal<keyof IntrospectionView>());
-        scope.assert(types.of<keyof RuntimeIntrospectionNode>().equal<keyof IntrospectionNode>());
-        scope.assert(types.of<keyof RuntimeIntrospectionList>().equal<keyof IntrospectionList>());
-        scope.assert(types.of<keyof RuntimeIntrospectionLocator>().equal<keyof IntrospectionLocator>());
-        scope.assert(types.of<keyof RuntimeNodeSequence>().equal<keyof IntrospectionListLocator>());
-
-        return scope.assert.collect();
+    types.table({
+        title: 'match the public contracts',
+        cases: [
+            {
+                title: 'view',
+                assertions() {
+                    return [
+                        types.of<RuntimeIntrospectionView>().assignableTo<IntrospectionView>(),
+                        types.of<keyof RuntimeIntrospectionView>().equal<keyof IntrospectionView>()
+                    ];
+                }
+            },
+            {
+                title: 'node',
+                assertions() {
+                    return [
+                        types.of<RuntimeIntrospectionNode>().assignableTo<IntrospectionNode>(),
+                        types.of<RuntimeIntrospectionNode>().assignableTo<
+                            Pick<IntrospectionNode<Readonly<Record<PropertyKey, unknown>>>, 'props'>
+                        >(),
+                        types.of<keyof RuntimeIntrospectionNode>().equal<keyof IntrospectionNode>()
+                    ];
+                }
+            },
+            {
+                title: 'list',
+                assertions() {
+                    return [
+                        types.of<RuntimeIntrospectionList>().assignableTo<IntrospectionList>(),
+                        types.of<keyof RuntimeIntrospectionList>().equal<keyof IntrospectionList>()
+                    ];
+                }
+            },
+            {
+                title: 'locator',
+                assertions() {
+                    return [
+                        types.of<RuntimeIntrospectionLocator>().assignableTo<IntrospectionLocator>(),
+                        types.of<keyof RuntimeIntrospectionLocator>().equal<keyof IntrospectionLocator>()
+                    ];
+                }
+            },
+            {
+                title: 'node sequence',
+                assertions() {
+                    return [
+                        types.of<RuntimeNodeSequence>().assignableTo<IntrospectionListLocator>(),
+                        types.of<keyof RuntimeNodeSequence>().equal<keyof IntrospectionListLocator>()
+                    ];
+                }
+            }
+        ]
     })
 ]);
