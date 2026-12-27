@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { baseConfig } from '@enormora/eslint-config-base';
+import { baseConfig, withCspellWords } from '@enormora/eslint-config-base';
 import { nodeConfig, nodeConfigFileConfig, nodeEntryPointFileConfig } from '@enormora/eslint-config-node';
 import { testSupportConfig } from '@enormora/eslint-config-test-base';
 import { typescriptConfig } from '@enormora/eslint-config-typescript';
@@ -9,6 +9,7 @@ export default [
         ignores: [ 'target/**/*' ]
     },
     ...baseConfig,
+    withCspellWords([ 'enormora' ]),
     {
         ...nodeConfig,
         files: [ '**/*.{js,cjs,mjs,ts,cts,mts}' ]

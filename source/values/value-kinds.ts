@@ -1,5 +1,9 @@
 type PropertyRecord = Readonly<Record<PropertyKey, unknown>>;
 
+export function isReadonlyArray(value: unknown): value is readonly unknown[] {
+    return Array.isArray(value);
+}
+
 export function isObject(value: unknown): value is PropertyRecord {
     return typeof value === 'object' && value !== null;
 }
