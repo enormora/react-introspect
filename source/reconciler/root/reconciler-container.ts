@@ -1,6 +1,6 @@
 import type React from 'react';
 import createReconciler, { type ReconcilerRoot } from 'react-reconciler';
-// eslint-disable-next-line import/extensions -- react-reconciler has no exports map, so Node needs the file name
+
 import { ConcurrentRoot } from 'react-reconciler/constants.js';
 import {
     createIntrospectionHostConfig,

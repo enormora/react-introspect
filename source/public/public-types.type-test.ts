@@ -210,7 +210,7 @@ export const testNode = suite('public types', [
                 scope.assert(types.of(badge.textContent).equal<string>());
             }
 
-            scope.assert(types.of(tab.props.actions).assignableTo<readonly (typeof tab.props.badge)[]>());
+            scope.assert(types.of(tab.props.actions).assignableTo<readonly typeof tab.props.badge[]>());
         }
 
         return scope.assert.collect();

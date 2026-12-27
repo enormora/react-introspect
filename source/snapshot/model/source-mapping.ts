@@ -24,10 +24,10 @@ function flattenReactNodes(children: unknown): readonly unknown[] {
     return [ children ];
 }
 
-export function toSourceElement(element: React.ReactElement<SnapshotProps>): SnapshotSourceElement {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define -- React values map to source nodes recursively
-    const children = toSnapshotSourceNodes(element.props.children);
-
+function buildSourceElement(
+    element: React.ReactElement<SnapshotProps>,
+    children: readonly SnapshotSourceNode[]
+): SnapshotSourceElement {
     return {
         activityMode: undefined,
         caughtError: undefined,
@@ -52,13 +52,20 @@ function toSourceNode(node: unknown): SnapshotSourceNode {
         return { kind: 'text', value: String(node), hostVisibility: 'visible' };
     }
 
-    return React.isValidElement<SnapshotProps>(node)
-        ? toSourceElement(node)
-        : { kind: 'opaque', value: node, hostVisibility: 'visible' };
+    if (React.isValidElement<SnapshotProps>(node)) {
+        const children = flattenReactNodes(node.props.children).map(toSourceNode);
+        return buildSourceElement(node, Object.freeze(children));
+    }
+
+    return { kind: 'opaque', value: node, hostVisibility: 'visible' };
 }
 
 export function toSnapshotSourceNodes(children: unknown): readonly SnapshotSourceNode[] {
     return Object.freeze(flattenReactNodes(children).map(toSourceNode));
+}
+
+export function toSourceElement(element: React.ReactElement<SnapshotProps>): SnapshotSourceElement {
+    return buildSourceElement(element, toSnapshotSourceNodes(element.props.children));
 }
 
 export function toSourceOutput(

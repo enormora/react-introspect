@@ -1,6 +1,12 @@
 import React from 'react';
 import { classifyElementType, type ReactElementKindByName } from '../../react-elements/element-kind.ts';
-import { isEmptyReactNode, isIterable, isObjectOrFunction, isThenable } from '../../values/value-kinds.ts';
+import {
+    isEmptyReactNode,
+    isIterable,
+    isObjectOrFunction,
+    isReadonlyArray,
+    isThenable
+} from '../../values/value-kinds.ts';
 import {
     createActivityComponentHost,
     createEmptyHost,
@@ -93,18 +99,18 @@ function transformPrimitiveNode(node: unknown): IntrospectionTransformedNode | u
     return typeof node === 'string' || typeof node === 'number' ? node : undefined;
 }
 
-function transformCollection(
-    nodes: readonly unknown[],
-    depth: IntrospectionFrameDepth
-): readonly IntrospectionTransformedNode[] {
-    return nodes.map(function transformChild(node, index) {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define -- node and collection transforms recurse into each other
-        const transformedNode = transformNode(node, depth);
+function readNodeCollection(node: unknown): readonly unknown[] | undefined {
+    if (isReadonlyArray(node)) {
+        return node;
+    }
 
-        return React.isValidElement(transformedNode)
-            ? React.cloneElement(transformedNode, { key: transformedNode.key ?? `introspect-${index}` })
-            : transformedNode;
-    });
+    return isIterable(node) ? Array.from(node) : undefined;
+}
+
+function assignCollectionKey(node: IntrospectionTransformedNode, index: number): IntrospectionTransformedNode {
+    return React.isValidElement(node)
+        ? React.cloneElement(node, { key: node.key ?? `introspect-${index}` })
+        : node;
 }
 
 function transformNode(node: unknown, depth: IntrospectionFrameDepth): IntrospectionTransformedNode {
@@ -117,15 +123,18 @@ function transformNode(node: unknown, depth: IntrospectionFrameDepth): Introspec
     }
 
     if (React.isValidElement(node)) {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define -- node and element transforms recurse into each other
+        // eslint-disable-next-line enormora/no-use-before-define -- Element transforms recurse through the per-kind dispatch table.
         return transformElement(createIntrospectionElement(node), depth);
     }
 
-    if (Array.isArray(node)) {
-        return transformCollection(node, depth);
+    const collection = readNodeCollection(node);
+    if (collection === undefined) {
+        return createOpaqueHost(node);
     }
 
-    return isIterable(node) ? transformCollection(Array.from(node), depth) : createOpaqueHost(node);
+    return collection.map(function transformChild(child, index) {
+        return assignCollectionKey(transformNode(child, depth), index);
+    });
 }
 
 function transformFragmentElement(element: IntrospectionElement, depth: IntrospectionFrameDepth): React.ReactElement {

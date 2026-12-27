@@ -15,10 +15,13 @@ type NamedFunction = {
 
 export type TypeNaming = 'executed' | 'unexecuted';
 
+type FindTypeName = (type: unknown, naming: TypeNaming) => string | undefined;
+
 type TypeNamers = {
     readonly [Name in keyof ReactElementKindByName]: (
         elementKind: ReactElementKindByName[Name],
-        naming: TypeNaming
+        naming: TypeNaming,
+        findInnerTypeName: FindTypeName
     ) => string | undefined;
 };
 
@@ -30,16 +33,18 @@ function nameWrapper(wrapperName: string, innerName: string): string {
     return innerName === '' ? wrapperName : `${wrapperName}(${innerName})`;
 }
 
-function nameMemoInner(inner: unknown, naming: TypeNaming): string {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define -- memo names recurse into the wrapped type
-    const innerName = findTypeName(inner, naming);
+function nameMemoInner(inner: unknown, naming: TypeNaming, findInnerTypeName: FindTypeName): string {
+    const innerName = findInnerTypeName(inner, naming);
 
     return innerName === undefined || innerName === '' ? 'Memo' : innerName;
 }
 
-function nameLazy(elementKind: ReactElementKindByName['lazy'], naming: TypeNaming): string | undefined {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define -- lazy names recurse into the resolved type
-    return naming === 'executed' ? findTypeName(elementKind.resolved, naming) : undefined;
+function nameLazy(
+    elementKind: ReactElementKindByName['lazy'],
+    naming: TypeNaming,
+    findInnerTypeName: FindTypeName
+): string | undefined {
+    return naming === 'executed' ? findInnerTypeName(elementKind.resolved, naming) : undefined;
 }
 
 function nameNothing(): undefined {
@@ -70,8 +75,8 @@ const typeNamers: TypeNamers = {
         return elementKind.name;
     },
     lazy: nameLazy,
-    memo(elementKind, naming) {
-        return elementKind.displayName ?? nameMemoInner(elementKind.inner, naming);
+    memo(elementKind, naming, findInnerTypeName) {
+        return elementKind.displayName ?? nameMemoInner(elementKind.inner, naming, findInnerTypeName);
     },
     other: nameNothing,
     profiler() {
@@ -89,9 +94,10 @@ const typeNamers: TypeNamers = {
 function nameElementKind<Name extends keyof ReactElementKindByName>(
     name: Name,
     elementKind: ReactElementKindByName[Name],
-    naming: TypeNaming
+    naming: TypeNaming,
+    findInnerTypeName: FindTypeName
 ): string | undefined {
-    return typeNamers[name](elementKind, naming);
+    return typeNamers[name](elementKind, naming, findInnerTypeName);
 }
 
 const snapshotNodeKinds: Readonly<Record<ReactElementKind['kind'], SnapshotNodeKind>> = {
@@ -131,7 +137,7 @@ export function getIndexedPath(parentPath: string, index: number | string, name:
 function findTypeName(type: unknown, naming: TypeNaming): string | undefined {
     const elementKind = classifyElementType(type);
 
-    return nameElementKind(elementKind.kind, elementKind, naming);
+    return nameElementKind(elementKind.kind, elementKind, naming, findTypeName);
 }
 
 export function getTypeName(type: unknown, naming: TypeNaming): string {

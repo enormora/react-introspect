@@ -1,7 +1,7 @@
 import { createDeterministicClock, type DeterministicClock } from '@enormora/clock/deterministic-clock';
 import { suite, test } from '@overkill-dev/test';
 import React from 'react';
-// eslint-disable-next-line import/extensions -- react-reconciler has no exports map, so Node needs the file name
+
 import { DefaultEventPriority, DiscreteEventPriority, NoEventPriority } from 'react-reconciler/constants.js';
 import type { IntrospectionConsoleDiagnostics } from '../../diagnostics/render-diagnostics.ts';
 import type {

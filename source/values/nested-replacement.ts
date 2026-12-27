@@ -1,4 +1,4 @@
-import { isObject } from './value-kinds.ts';
+import { isObject, isReadonlyArray } from './value-kinds.ts';
 
 type PlainContainer = Readonly<Record<PropertyKey, unknown>> | readonly unknown[];
 
@@ -9,10 +9,6 @@ export type NestedReplacement<Target> = {
 };
 
 const circularValueMarker = '[Circular]';
-
-function isReadonlyArray(value: unknown): value is readonly unknown[] {
-    return Array.isArray(value);
-}
 
 function isPlainContainer(value: unknown): value is PlainContainer {
     if (isReadonlyArray(value)) {
