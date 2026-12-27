@@ -9,7 +9,10 @@ export default [
         ignores: [ 'target/**/*' ]
     },
     ...baseConfig,
-    withCspellWords([ 'enormora' ]),
+    {
+        ...withCspellWords([ 'enormora' ]),
+        files: [ 'source/render/frame/element-frames.ts', 'tool-configurations/eslint.config.js' ]
+    },
     {
         ...nodeConfig,
         files: [ '**/*.{js,cjs,mjs,ts,cts,mts}' ]
