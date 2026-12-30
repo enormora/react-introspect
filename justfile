@@ -51,3 +51,9 @@ test: test-unit-with-coverage test-types test-runtime-integration test-runtime-i
 
 publish-dry-run: test-package-smoke
     packtory publish
+
+publish:
+    packtory publish --no-dry-run
+
+release-gate:
+    github-release-gate
