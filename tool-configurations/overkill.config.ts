@@ -53,8 +53,7 @@ export const config = defineConfig({
                 softMilliseconds: 60_000
             },
             settings: {
-                projectConfigPath: './source/tsconfig.type-tests.json',
-                compiler: { kind: 'package', specifier: 'typescript-beta', version: '7.1.0-beta' }
+                projectConfigPath: './source/tsconfig.type-tests.json'
             }
         },
         integration: {
