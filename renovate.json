@@ -6,8 +6,20 @@
     ],
     "packageRules": [
         {
-            "matchPackageNames": ["react", "react-reconciler", "@types/react"],
+            "matchPackageNames": [
+                "react",
+                "react-reconciler",
+                "@types/react"
+            ],
             "groupName": "react packages"
+        },
+        {
+            "matchManagers": ["github-actions"],
+            "matchDepTypes": ["action"],
+            "pinDigests": false
         }
-    ]
+    ],
+    "constraints": {
+        "ghActionsLock": "v0.4.1"
+    }
 }
