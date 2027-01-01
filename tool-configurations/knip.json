@@ -23,7 +23,6 @@
         "@ls-lint/ls-lint",
         "@packtory/cli",
         "@packtory/github-release-gate",
-        "jscpd",
-        "typescript-beta"
+        "jscpd"
     ]
 }
