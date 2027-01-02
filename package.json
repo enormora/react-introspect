@@ -29,7 +29,7 @@
     "devDependencies": {
         "@enormora/eslint-config-base": "0.0.93",
         "@enormora/eslint-config-node": "0.0.59",
-        "@enormora/eslint-config-test-base": "0.0.60",
+        "@enormora/eslint-config-test-base": "0.0.61",
         "@enormora/eslint-config-typescript": "0.0.98",
         "@enormora/tsconfig-node": "0.0.3",
         "@ls-lint/ls-lint": "2.3.2",
